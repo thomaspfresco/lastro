@@ -135,7 +135,7 @@ def buildSingleTermFallback(term, dateFilter=None):
         # Build description based on column
         columnDescriptions = {
             'title': f"Projetos com '{term}' no título",
-            'author': f"Projetos de autores relacionados a '{term}'",
+            'author': f"Projetos de autores relacionados com '{term}'",
             'category': f"Projetos do género '{term}'",
             'direction': f"Projetos com direção de '{term}'",
             'sound': f"Projetos com som de '{term}'",
@@ -143,7 +143,7 @@ def buildSingleTermFallback(term, dateFilter=None):
             'support': f"Projetos com apoio de '{term}'",
             'assistance': f"Projetos com assistência de '{term}'",
             'research': f"Projetos com pesquisa de '{term}'",
-            'location': f"Projetos em localizações relacionadas a '{term}'",
+            'location': f"Projetos em localizações relacionadas com '{term}'",
             'instruments': f"Projetos com instrumentos '{term}'"
         }
 
@@ -175,7 +175,7 @@ def buildKeywordsFallback(term, dateFilter=None):
 
     return {
         'query': query,
-        'description': f"Outros projetos relacionados a '{term}'",
+        'description': f"Outros projetos relacionados com '{term}'",
         'column': 'keywords'
     }
 
@@ -205,7 +205,7 @@ def buildMultiTermFallback(terms, dateFilter=None):
     termsStr = "', '".join(terms)
     return {
         'query': query,
-        'description': f"Projetos relacionados a '{termsStr}'",
+        'description': f"Projetos relacionados com '{termsStr}'",
         'column': 'keywords'
     }
 
@@ -246,7 +246,7 @@ def buildSplitWordsFallback(term, dateFilter=None, maxWords=5):
     wordsStr = "', '".join(words)
     return {
         'query': query,
-        'description': f"Projetos relacionados a '{wordsStr}'",
+        'description': f"Projetos relacionados com '{wordsStr}'",
         'column': 'keywords_split',
         'words': words
     }
@@ -331,15 +331,15 @@ def applyFallback(originalQueries):
     terms = extracted['terms']
     dateFilter = extracted['dateTerm']
 
-    print(f"DEBUG FALLBACK: Extracted terms: {terms}")
-    print(f"DEBUG FALLBACK: Date filter: {dateFilter}")
+    # print(f"DEBUG FALLBACK: Extracted terms: {terms}")
+    # print(f"DEBUG FALLBACK: Date filter: {dateFilter}")
 
     nonDateCount = len(terms)
 
     # LEVEL 1: Single non-date term - search all columns
     if nonDateCount == 1:
         term = terms[0]
-        print(f"DEBUG FALLBACK: Single term '{term}' - searching all columns")
+        # print(f"DEBUG FALLBACK: Single term '{term}' - searching all columns")
 
         fallbackQueries = buildSingleTermFallback(term, dateFilter)
 
@@ -353,62 +353,62 @@ def applyFallback(originalQueries):
             if res and len(res) > 0:
                 # Only add if this group doesn't have the same projects as an existing group
                 isDuplicate = hasDuplicateProjects(res, validGroups)
-                if isDuplicate:
-                    print(f"DEBUG FALLBACK: Skipping duplicate group for column '{fallbackQueries[i]['column']}' with {len(res)} projects")
-                else:
-                    print(f"DEBUG FALLBACK: Adding group for column '{fallbackQueries[i]['column']}' with {len(res)} projects")
-                    validGroups.append({
-                        'query': fallbackQueries[i]['query'],
-                        'description': fallbackQueries[i]['description'],
-                        'results': res
-                    })
+                # if isDuplicate:
+                #     print(f"DEBUG FALLBACK: Skipping duplicate group for column '{fallbackQueries[i]['column']}' with {len(res)} projects")
+                # else:
+                #     print(f"DEBUG FALLBACK: Adding group for column '{fallbackQueries[i]['column']}' with {len(res)} projects")
+                validGroups.append({
+                    'query': fallbackQueries[i]['query'],
+                    'description': fallbackQueries[i]['description'],
+                    'results': res
+                })
 
-        print(f"DEBUG FALLBACK: Found {len(validGroups)} unique groups with results")
+        #print(f"DEBUG FALLBACK: Found {len(validGroups)} unique groups with results")
 
         # Always check keywords fallback, regardless of how many groups we have
-        print(f"DEBUG FALLBACK: Checking keywords fallback (currently have {len(validGroups)} groups)")
+        #print(f"DEBUG FALLBACK: Checking keywords fallback (currently have {len(validGroups)} groups)")
         keywordsQuery = buildKeywordsFallback(term, dateFilter)
         keywordsResults = executeQueriesSQL([keywordsQuery['query']])[0]
 
         if keywordsResults and len(keywordsResults) > 0:
             # Only add if not duplicate
-            isDuplicate = hasDuplicateProjects(keywordsResults, validGroups)
-            if isDuplicate:
-                print(f"DEBUG FALLBACK: Skipping keywords fallback - duplicate projects ({len(keywordsResults)} projects)")
-            else:
-                print(f"DEBUG FALLBACK: Adding keywords fallback with {len(keywordsResults)} projects")
-                validGroups.append({
-                    'query': keywordsQuery['query'],
-                    'description': keywordsQuery['description'],
-                    'results': keywordsResults
-                })
-        else:
-            print(f"DEBUG FALLBACK: Keywords fallback returned no results")
+            # isDuplicate = hasDuplicateProjects(keywordsResults, validGroups)
+            # if isDuplicate:
+            #     print(f"DEBUG FALLBACK: Skipping keywords fallback - duplicate projects ({len(keywordsResults)} projects)")
+            # else:
+            #     print(f"DEBUG FALLBACK: Adding keywords fallback with {len(keywordsResults)} projects")
+            validGroups.append({
+                'query': keywordsQuery['query'],
+                'description': keywordsQuery['description'],
+                'results': keywordsResults
+            })
+        # else:
+        #     print(f"DEBUG FALLBACK: Keywords fallback returned no results")
 
         # If still no results, try splitting multi-word terms
         if not validGroups:
-            print(f"DEBUG FALLBACK: No results found - trying split words fallback")
+            #print(f"DEBUG FALLBACK: No results found - trying split words fallback")
             splitWordsQuery = buildSplitWordsFallback(term, dateFilter)
 
             if splitWordsQuery:
-                print(f"DEBUG FALLBACK: Split '{term}' into words: {splitWordsQuery['words']}")
+                #print(f"DEBUG FALLBACK: Split '{term}' into words: {splitWordsQuery['words']}")
                 splitWordsResults = executeQueriesSQL([splitWordsQuery['query']])[0]
 
                 if splitWordsResults and len(splitWordsResults) > 0:
-                    print(f"DEBUG FALLBACK: Split words fallback found {len(splitWordsResults)} projects")
+                    #print(f"DEBUG FALLBACK: Split words fallback found {len(splitWordsResults)} projects")
                     validGroups.append({
                         'query': splitWordsQuery['query'],
                         'description': splitWordsQuery['description'],
                         'results': splitWordsResults
                     })
-                else:
-                    print(f"DEBUG FALLBACK: Split words fallback returned no results")
-            else:
-                print(f"DEBUG FALLBACK: Term '{term}' is single word - skipping split words fallback")
+            #     else:
+            #         print(f"DEBUG FALLBACK: Split words fallback returned no results")
+            # else:
+            #     print(f"DEBUG FALLBACK: Term '{term}' is single word - skipping split words fallback")
 
         # If still no results, go to final fallback
         if not validGroups:
-            print(f"DEBUG FALLBACK: No results found - returning random projects")
+            #print(f"DEBUG FALLBACK: No results found - returning random projects")
             randomQuery = buildRandomFallback()
             randomResults = executeQueriesSQL([randomQuery['query']])[0]
 
@@ -428,7 +428,7 @@ def applyFallback(originalQueries):
 
     # LEVEL 2: Multiple non-date terms - search keywords with OR
     elif nonDateCount > 1:
-        print(f"DEBUG FALLBACK: Multiple terms {terms} - searching keywords with OR")
+        #print(f"DEBUG FALLBACK: Multiple terms {terms} - searching keywords with OR")
 
         multiTermQuery = buildMultiTermFallback(terms, dateFilter)
         multiTermResults = executeQueriesSQL([multiTermQuery['query']])[0]
@@ -442,7 +442,7 @@ def applyFallback(originalQueries):
             }
 
         # No results - go to final fallback
-        print(f"DEBUG FALLBACK: No results found - returning random projects")
+        #print(f"DEBUG FALLBACK: No results found - returning random projects")
         randomQuery = buildRandomFallback()
         randomResults = executeQueriesSQL([randomQuery['query']])[0]
 
@@ -455,7 +455,7 @@ def applyFallback(originalQueries):
 
     # LEVEL 3: No meaningful terms - return random
     else:
-        print(f"DEBUG FALLBACK: No terms found - returning random projects")
+        #(f"DEBUG FALLBACK: No terms found - returning random projects")
         randomQuery = buildRandomFallback()
         randomResults = executeQueriesSQL([randomQuery['query']])[0]
 
